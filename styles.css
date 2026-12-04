@@ -1464,18 +1464,21 @@ a { color: inherit; }
 }
 .creator-photo-wrap {
   position: relative;
-  width: 180px;
-  padding-bottom: 10px;
+  width: 190px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
 }
-.creator-photo,
-.creator-avatar {
-  width: 180px;
-  height: 180px;
-  border: 1.5px solid var(--ink);
-  box-shadow: 3px 3px 0 rgba(23, 24, 27, 0.16);
-  object-fit: cover;
+.creator-photo {
+  width: 190px;
+  height: auto;
+  max-height: 220px;
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+  object-fit: contain;
   display: block;
-  background: var(--navy);
+  filter: drop-shadow(0 8px 14px rgba(18, 22, 65, 0.16));
 }
 .creator-avatar {
   position: relative;
