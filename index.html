@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>उत्तर प्रदेश पंचायत क्लस्टर · UP Panchayat Cluster HQ Atlas</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='10' fill='%23121641'/%3E%3Ccircle cx='12' cy='12' r='4' fill='%23fb8849'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Public+Sans:wght@400;500;600;700&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="mast">
+    <a class="brand" href="#s0">
+      <svg class="chakra-sm" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.4" />
+        <circle cx="12" cy="12" r="1.8" fill="currentColor" />
+      </svg>
+      <span class="brand-name">up·panchayat</span>
+    </a>
+    <span class="slug">PANCHAYATI RAJ · 75 DISTRICTS</span>
+
+    <div class="mast-search" role="search">
+      <svg class="s-ico" viewBox="0 0 20 20" aria-hidden="true">
+        <circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.7" />
+        <path d="M12.8 12.8L17 17" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+      </svg>
+      <input id="topSearch" type="search" placeholder="Search district (e.g. Lucknow, Varanasi)..." autocomplete="off" aria-label="Search UP districts" />
+      <div id="topSearchDrop" class="search-drop" role="listbox"></div>
+    </div>
+
+    <nav aria-label="Primary">
+      <a href="#why">Why</a>
+      <a href="#analytics">Analytics</a>
+      <a href="#explorer">Explorer</a>
+      <a href="#rank">Rankings</a>
+      <a class="dl" href="#analytics">Dashboard</a>
+    </nav>
+  </header>
+
+  <canvas id="map" aria-label="Interactive map of Uttar Pradesh's 75 districts and Panchayat clusters"></canvas>
+  <div id="tip" class="tip" role="status" aria-live="polite"></div>
+
+  <nav id="rail" class="rail" aria-label="Map story chapters">
+    <div class="track"><div class="fill" id="railFill"></div></div>
+    <button type="button" data-stop="s1" class="r-btn" style="left:0%">
+      <span class="wheel"></span><span class="r-lbl"><span class="full">75 Districts</span><span class="yr">75</span></span>
+    </button>
+    <button type="button" data-stop="s2" class="r-btn" style="left:25%">
+      <span class="wheel"></span><span class="r-lbl"><span class="full">Lucknow HQ</span><span class="yr">LKO</span></span>
+    </button>
+    <button type="button" data-stop="s3" class="r-btn" style="left:50%">
+      <span class="wheel"></span><span class="r-lbl"><span class="full">GP Density</span><span class="yr">GPs</span></span>
+    </button>
+    <button type="button" data-stop="s4" class="r-btn" style="left:75%">
+      <span class="wheel"></span><span class="r-lbl"><span class="full">Population</span><span class="yr">15Cr</span></span>
+    </button>
+    <button type="button" data-stop="s5" class="r-btn" style="left:100%">
+      <span class="wheel"></span><span class="r-lbl"><span class="full">75-Tile Grid</span><span class="yr">Grid</span></span>
+    </button>
+  </nav>
+
+  <main id="story">
+    <!-- STOP 0: COVER -->
+    <section id="s0" class="stop cover on">
+      <div class="front">
+        <div class="dateline">
+          <span>UTTAR PRADESH</span>
+          <span class="hl-stat">75 districts</span>
+          <span>826 blocks</span>
+          <span>15,720 cluster HQs</span>
+        </div>
+        <h1>उत्तर प्रदेश<br />पंचायत क्लस्टर</h1>
+        <h2>58,140 Gram Panchayats, organized into 15,720 Cluster Headquarters.</h2>
+        <p class="dek">
+          Every rural village council in Uttar Pradesh maps to a Cluster HQ—a shared administrative anchor across 826 development blocks serving 15.21 crore residents. Scroll to inspect the statewide geography, or jump straight to the analytics suite below.
+        </p>
+
+        <div class="files">
+          <div class="file">
+            <div>
+              <strong>Statewide District Summary</strong>
+              <span class="sub">75 districts · blocks, clusters, GPs, population</span>
+            </div>
+            <span class="sz">JSON · 12 KB</span>
+            <button type="button" class="btn" id="dlSummaryJson">Download</button>
+          </div>
+          <div class="file">
+            <div>
+              <strong>Statewide District Ledger</strong>
+              <span class="sub">Spreadsheet-ready table for all 75 districts</span>
+            </div>
+            <span class="sz">CSV · 6 KB</span>
+            <button type="button" class="btn" id="dlSummaryCsv">Download</button>
+          </div>
+          <div class="file">
+            <div>
+              <strong>Lucknow Sample Roll</strong>
+              <span class="sub">8 blocks · 195 clusters · 493 Gram Panchayats</span>
+            </div>
+            <span class="sz">JSON · 34 KB</span>
+            <button type="button" class="btn" id="dlLucknowJson">Download</button>
+          </div>
+        </div>
+
+        <p class="also">
+          Jump to: <a href="#basics">Start here</a> · <a href="#analytics">Analytics Suite</a> · <a href="#explorer">District Explorer</a> · <a href="#rank">Rankings</a>
+        </p>
+        <p class="note">Source: Panchayati Raj Department, UP · Hover any district on the map or use the top search bar.</p>
+      </div>
+    </section>
+
+    <!-- BASICS: FULL PAPER THESIS -->
+    <section id="basics" class="stop basics">
+      <ol class="theses">
+        <li>
+          <p>Every village in UP belongs to a <mark class="m1">Gram Panchayat</mark>, the bedrock of rural self-governance.</p>
+          <span class="hi-sub">उत्तर प्रदेश का हर गाँव एक ग्राम पंचायत से जुड़ा है।</span>
+        </li>
+        <li>
+          <p>Multiple Gram Panchayats are grouped into a <mark class="m2">Panchayat Cluster</mark> to coordinate field administration.</p>
+          <span class="hi-sub">प्रशासनिक समन्वय के लिए कई ग्राम पंचायतों को एक क्लस्टर में जोड़ा गया है।</span>
+        </li>
+        <li>
+          <p>Each cluster designates one anchor village as its <mark class="m3">Cluster HQ</mark> inside a development block.</p>
+          <span class="hi-sub">प्रत्येक विकास खंड में हर क्लस्टर का एक मुख्यालय (HQ) तय होता है।</span>
+        </li>
+        <li>
+          <p>Across 75 districts, <mark class="m4">15,720 Cluster HQs</mark> link 58,140 Gram Panchayats serving 15.21 crore citizens.</p>
+          <span class="hi-sub">75 जनपदों में 15,720 क्लस्टर मुख्यालय 58,140 ग्राम पंचायतों को जोड़ते हैं।</span>
+        </li>
+      </ol>
+      <aside class="so">
+        <h3>Why read the cluster roll?</h3>
+        <p>
+          The official portal lists each district separately behind a dropdown—making it hard to compare blocks, cluster sizes, or regional density across the state.
+        </p>
+        <p>
+          We compiled all 75 district rolls into one continuous atlas so planners, researchers, and citizens can inspect every cluster from Saharanpur to Sonbhadra in seconds.
+        </p>
+        <div class="sig">
+          <strong>Key pattern:</strong> Eastern UP districts like Sitapur (432) and Jaunpur (430) carry the highest cluster counts, while western NCR districts like Gautam Buddha Nagar (47) have the fewest.
+        </div>
+      </aside>
+    </section>
+
+    <!-- STOP 1: STATEWIDE CLUSTERS -->
+    <section id="s1" class="stop map-stop" data-mode="clusters">
+      <div class="col">
+        <div class="when"><span>STATEWIDE ARCHIVE</span><span>75 जनपद</span></div>
+        <h3>15,720 Clusters</h3>
+        <p>Shaded by total Panchayat Clusters per district. Sitapur (432) and Jaunpur (430) lead the state, while Gautam Buddha Nagar (47) has the fewest.</p>
+        <div class="num" data-val="15720">15,720</div>
+        <div class="numcap">Panchayat Cluster HQs across 826 blocks</div>
+        <div class="key">
+          <div class="bar bar-mono"></div>
+          <div class="k-lbl"><span>47 clusters</span><span>432 clusters</span></div>
+        </div>
+        <p class="hint">Hover any district on the map to compare blocks, clusters, and GPs.</p>
+      </div>
+    </section>
+
+    <!-- STOP 2: LUCKNOW ZOOM & LEADER CALLOUT -->
+    <section id="s2" class="stop map-stop" data-mode="zoom">
+      <div class="col">
+        <div class="when"><span>DISTRICT ZOOM · 153</span><span>लखनऊ मध्य</span></div>
+        <h3>Lucknow, 195 Clusters</h3>
+        <p>Zooming into Lucknow's 8 development blocks reveals 195 Cluster HQs coordinating 493 Gram Panchayats. Each dot represents one cluster.</p>
+        <div class="num" data-val="493">493</div>
+        <div class="numcap">Gram Panchayats · 12,55,540 rural residents</div>
+        <div class="gap">
+          <strong>Featured Cluster:</strong> <code>LUC191110185</code> · <strong>MO PUR GARHI</strong> in <strong>BKT</strong> block, anchored at HQ <strong>TIKAREE</strong> (4 constituent GPs, 4,949 residents).
+        </div>
+      </div>
+    </section>
+
+    <!-- STOP 3: GP DENSITY -->
+    <section id="s3" class="stop map-stop" data-mode="density">
+      <div class="col">
+        <div class="when"><span>CLUSTER PACKING</span><span>औसत ग्राम पंचायत</span></div>
+        <h3>3.70 GPs / Cluster</h3>
+        <p>How many Gram Panchayats sit inside a single cluster? Districts in eastern UP pack nearly 5 GPs per HQ, while western UP averages closer to 2–3.</p>
+        <div class="num" data-val="58140">58,140</div>
+        <div class="numcap">Total Gram Panchayats mapped statewide</div>
+        <span class="delta up">Max: Amroha 5.53 GPs/cluster</span>
+        <span class="delta dn">Min: Gautam Buddha Nagar 1.87</span>
+        <div class="key">
+          <div class="bar bar-div"></div>
+          <div class="k-lbl"><span>1.87 GPs</span><span>3.70 avg</span><span>5.53 GPs</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STOP 4: RURAL POPULATION -->
+    <section id="s4" class="stop map-stop" data-mode="pop">
+      <div class="col">
+        <div class="when"><span>RURAL REACH</span><span>ग्रामीण जनसंख्या</span></div>
+        <h3>15.21 Crore</h3>
+        <p>Total rural population recorded across all 58,140 Gram Panchayats. Azamgarh (42.17 lakh) and Prayagraj (41.43 lakh) serve the largest rural populations.</p>
+        <div class="num" data-val="152137548">15,21,37,548</div>
+        <div class="numcap">Average 9,678 residents per Cluster HQ</div>
+        <div class="key">
+          <div class="bar bar-pop"></div>
+          <div class="k-lbl"><span>2.39 Lakh</span><span>42.17 Lakh</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STOP 5: WAFFLE GRID MORPH -->
+    <section id="s5" class="stop map-stop" data-mode="grid">
+      <div class="col">
+        <div class="when"><span>ALL 75 DISTRICTS</span><span>75 जनपद ग्रिड</span></div>
+        <h3>75-District Matrix</h3>
+        <p>Every district polygon detaches and sorts into a 75-tile waffle grid—ranked from Sitapur (432 clusters) down to Gautam Buddha Nagar (47).</p>
+        <div class="num" data-val="826">826</div>
+        <div class="numcap">Development blocks across 4 cluster tiers</div>
+        <p class="hint">Hover any tile in the grid to inspect that district, or scroll down for full analytics.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- LONG-FORM EDITORIAL, ANALYTICS SUITE & EXPLORER -->
+  <article id="doc">
+    <div class="wrap">
+
+      <section id="why" class="part">
+        <h2>Why we mapped the cluster rolls</h2>
+        <div class="cols3">
+          <p>Uttar Pradesh's rural governance runs through 58,140 Gram Panchayats spread across 75 districts and 826 development blocks. To coordinate field-level secretaries, welfare delivery, and local infrastructure, the Panchayati Raj Department groups neighboring Gram Panchayats into 15,720 administrative clusters—each anchored at a designated Cluster Headquarters village.</p>
+          <p>While the official Cluster HQ Report publishes these tables publicly, it locks each district behind an individual form postback without statewide totals, cross-district comparisons, or bulk exports. Comparing block workloads in Azamgarh against Bundelkhand or NCR requires seventy-five separate manual queries.</p>
+          <p>This interactive release brings all 75 district rolls together into a single broadsheet atlas. Inspect statewide benchmarks, compare any two districts head-to-head, and search every block, cluster code, and HQ village in Uttar Pradesh.</p>
+        </div>
+      </section>
+
+      <!-- NEW: STATEWIDE ANALYTICS SUITE -->
+      <section id="analytics" class="part">
+        <h2>Statewide analytics &amp; benchmarks</h2>
+
+        <div class="insight-strip" id="insightStrip">
+          <div class="insight-card accent-saffron">
+            <span class="i-lbl">MOST CLUSTERS</span>
+            <b id="stTopCluster">—</b>
+            <span id="stTopClusterSub" class="i-sub">Loading...</span>
+          </div>
+          <div class="insight-card accent-green">
+            <span class="i-lbl">LARGEST RURAL POP.</span>
+            <b id="stTopPop">—</b>
+            <span id="stTopPopSub" class="i-sub">Loading...</span>
+          </div>
+          <div class="insight-card accent-navy">
+            <span class="i-lbl">HIGHEST PACKING</span>
+            <b id="stTopRatio">—</b>
+            <span id="stTopRatioSub" class="i-sub">Loading...</span>
+          </div>
+          <div class="insight-card accent-rule">
+            <span class="i-lbl">STATE AVERAGES</span>
+            <b id="stAvgClust">—</b>
+            <span id="stAvgSub" class="i-sub">Loading...</span>
+          </div>
+        </div>
+
+        <div class="analytics-grid">
+          <!-- Scatter Plot -->
+          <div class="chart-card chart-wide">
+            <div class="chart-head">
+              <div>
+                <h3>Population vs. Cluster HQs (All 75 Districts)</h3>
+                <span class="chart-sub">Hover any dot for district metrics · Click to open in Explorer</span>
+              </div>
+              <span class="chart-badge">State avg: 9,678 / HQ</span>
+            </div>
+            <div class="canvas-wrap">
+              <canvas id="scatterChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Cluster Tier Distribution -->
+          <div class="chart-card">
+            <div class="chart-head">
+              <div>
+                <h3>Cluster Scale Tiers</h3>
+                <span class="chart-sub">75 districts grouped by cluster HQ count</span>
+              </div>
+            </div>
+            <div id="tierBars" class="tier-bars"></div>
+          </div>
+
+          <!-- Packing Ratio Extremes -->
+          <div class="chart-card">
+            <div class="chart-head">
+              <div>
+                <h3>GP-to-Cluster Packing Ratio</h3>
+                <span class="chart-sub">Highest vs. lowest average GPs per Cluster HQ</span>
+              </div>
+            </div>
+            <div id="ratioCompare" class="ratio-bars"></div>
+          </div>
+
+          <!-- District Head-to-Head Comparison -->
+          <div class="chart-card chart-wide">
+            <div class="chart-head">
+              <div>
+                <h3>District Head-to-Head Benchmark</h3>
+                <span class="chart-sub">Compare any two UP districts side-by-side</span>
+              </div>
+              <div class="cmp-selects">
+                <select id="cmpA" aria-label="First district to compare"></select>
+                <span class="vs">VS</span>
+                <select id="cmpB" aria-label="Second district to compare"></select>
+              </div>
+            </div>
+            <div id="cmpResults" class="cmp-bars"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- INTERACTIVE DISTRICT EXPLORER -->
+      <section id="explorer" class="part">
+        <h2>Explore all 75 districts &amp; 15,720 clusters</h2>
+        <div class="explorer-shell">
+          <div class="explorer-controls">
+            <div class="field">
+              <label for="expDistrict">District (जनपद)</label>
+              <select id="expDistrict"></select>
+            </div>
+            <div class="field">
+              <label for="expBlock">Block (विकास खंड)</label>
+              <select id="expBlock"><option value="">All Blocks</option></select>
+            </div>
+            <div class="field">
+              <label for="expSearch">Search Cluster / Code / HQ</label>
+              <input id="expSearch" type="text" placeholder="e.g. TIKAREE, BKT, LUC1911..." />
+            </div>
+            <div class="field field-actions">
+              <button type="button" class="btn" id="expDlCsv">Export CSV</button>
+              <button type="button" class="btn btn-sec" id="expDlJson">JSON</button>
+            </div>
+          </div>
+
+          <div class="figs explorer-kpis" id="expKpis">
+            <div><b id="kBlocks">—</b><span>Blocks in view</span></div>
+            <div><b id="kClusters">—</b><span>Cluster HQs</span></div>
+            <div><b id="kGps">—</b><span>Gram Panchayats</span></div>
+            <div><b id="kPop">—</b><span>Total Population</span></div>
+          </div>
+
+          <div class="dist-strip" id="distSizeStrip"></div>
+
+          <div class="explorer-grid">
+            <div class="block-breakdown">
+              <h3>Block Breakdown</h3>
+              <table class="spec" id="blockTable">
+                <thead>
+                  <tr><th>Block</th><th>Clusters</th><th>GPs</th><th>Population</th><th>Share</th></tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+
+            <div class="cluster-list">
+              <h3>Cluster HQ Directory <span id="clusterCountTag" class="tag"></span></h3>
+              <div class="table-scroll">
+                <table class="spec sortable" id="clusterTable">
+                  <thead>
+                    <tr>
+                      <th data-sort="code">Code</th>
+                      <th data-sort="block">Block</th>
+                      <th data-sort="name">Cluster Name</th>
+                      <th data-sort="hq">HQ Village</th>
+                      <th data-sort="gps">GPs</th>
+                      <th data-sort="pop">Population</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="rank" class="part">
+        <h2>Statewide district ledger</h2>
+        <div class="pair">
+          <div>
+            <h3>Most Cluster HQs</h3>
+            <table class="spec" id="topClustersTable">
+              <thead><tr><th>District</th><th>Blocks</th><th>Clusters</th><th>Bar</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div>
+            <h3>Largest Rural Population</h3>
+            <table class="spec" id="topPopTable">
+              <thead><tr><th>District</th><th>GPs</th><th>Population</th><th>Bar</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="method" class="part">
+        <h2>How the rolls were compiled</h2>
+        <ol class="method">
+          <li><strong>District Enumeration</strong> Queried all 75 district options from the official UP Panchayati Raj Cluster HQ portal (<code>ClusterHQReport</code>).</li>
+          <li><strong>Record Normalization</strong> Parsed 58,140 individual Gram Panchayat rows across 826 development blocks with exact population figures.</li>
+          <li><strong>Cluster Aggregation</strong> Grouped constituent Gram Panchayats by unique <code>Cluster Code</code>, preserving block, cluster name, and HQ village.</li>
+          <li><strong>Geometry Alignment</strong> Matched all 75 district records to Uttar Pradesh district boundaries, resolving historic name aliases (e.g. Prayagraj, Ayodhya).</li>
+        </ol>
+        <div class="figs">
+          <div><b>75</b><span>Districts verified</span></div>
+          <div><b>826</b><span>Development blocks</span></div>
+          <div><b>15,720</b><span>Unique Cluster HQs</span></div>
+          <div><b>58,140</b><span>Gram Panchayats</span></div>
+        </div>
+      </section>
+
+      <section id="limits" class="part">
+        <h2>Notes on the source data</h2>
+        <ul class="limits">
+          <li><strong>Constituent GP Names:</strong> The official Cluster HQ table lists each constituent Gram Panchayat's population under the shared Cluster Code and HQ name, without a separate column for individual non-HQ village names.</li>
+          <li><strong>Population Basis:</strong> Population figures reflect the rural panchayat roll values published on <code>panchayatiraj.up.nic.in</code> at the time of extraction.</li>
+          <li><strong>Urban Exclusions:</strong> Municipal corporations, nagar palikas, and nagar panchayats are outside rural Gram Panchayat cluster jurisdiction, explaining lower counts in highly urbanized districts like Ghaziabad and Gautam Buddha Nagar.</li>
+          <li><strong>Historic Boundary Aliases:</strong> Official names (<code>PRAYAGRAJ</code>, <code>AYODHYA</code>, <code>HATHRAS</code>, <code>KHERI</code>, <code>SHRAVASTI</code>) are aligned 1:1 with standard GIS district polygons.</li>
+        </ul>
+      </section>
+
+      <div class="funded">
+        Data sourced from <a href="https://panchayatiraj.up.nic.in/pblc_pg/Reports/ClusterHQReport" target="_blank" rel="noopener">Panchayati Raj Department, Uttar Pradesh</a> · Built for Panchayati Raj Presentation.
+      </div>
+
+      <footer class="foot">
+        <span class="credit">Made by <strong>Vaibhav Yadav</strong> · UP Panchayat Cluster HQ Atlas</span>
+        <span>75 Districts · 826 Blocks · 15,720 Cluster HQs</span>
+      </footer>
+    </div>
+  </article>
+
+  <script src="app.js"></script>
+</body>
+</html>
