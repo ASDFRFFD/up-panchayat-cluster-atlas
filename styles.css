@@ -1,7 +1,7 @@
 :root {
   color-scheme: light;
-  --paper: #e2e3df;
-  --sheet: #f8f8f5;
+  --paper: #f4efe4;
+  --sheet: #fffdf8;
   --ink: #17181b;
   --ink-2: #55575e;
   --ink-3: #8a8c92;
@@ -67,7 +67,7 @@ a { color: inherit; }
   align-items: center;
   gap: 18px;
   padding: calc(env(safe-area-inset-top, 0px) + 12px) var(--gut-r) 10px var(--gut-l);
-  background: linear-gradient(var(--paper) 70%, rgba(226, 227, 223, 0));
+  background: linear-gradient(var(--paper) 70%, rgba(244, 239, 228, 0));
 }
 
 .brand {
@@ -579,7 +579,7 @@ a { color: inherit; }
   top: 50%;
   width: var(--col);
   transform: translateY(-54%);
-  background: rgba(226, 227, 223, 0.88);
+  background: rgba(244, 239, 228, 0.9);
   padding: 16px 18px;
   border: 1px solid rgba(23, 24, 27, 0.14);
 }

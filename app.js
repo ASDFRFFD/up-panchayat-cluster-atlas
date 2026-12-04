@@ -124,18 +124,18 @@
     const isHover = f.slug === hoverSlug;
 
     if (mode === "cover") {
-      if (f.slug === "sitapur") return isHover ? "#fb8849" : "rgba(251, 136, 73, 0.55)";
-      if (f.slug === "jaunpur") return isHover ? "#437248" : "rgba(67, 114, 72, 0.45)";
-      if (f.slug === "lucknow") return isHover ? "#121641" : "rgba(18, 22, 65, 0.35)";
-      if (f.slug === "prayagraj") return isHover ? "#6f97cf" : "rgba(111, 151, 207, 0.45)";
-      return isHover ? "#c9c8c0" : "#d9d8d2";
+      if (f.slug === "sitapur") return isHover ? "#fb8849" : "rgba(251, 136, 73, 0.62)";
+      if (f.slug === "jaunpur") return isHover ? "#437248" : "rgba(67, 114, 72, 0.5)";
+      if (f.slug === "lucknow") return isHover ? "#121641" : "rgba(18, 22, 65, 0.42)";
+      if (f.slug === "prayagraj") return isHover ? "#6f97cf" : "rgba(111, 151, 207, 0.52)";
+      return isHover ? "#d8cebc" : "#e7dfd0";
     }
     if (mode === "clusters") {
       const t = clamp((d.clusters - 47) / (432 - 47), 0, 1);
-      return isHover ? "#fb8849" : mixColor("#dfddd6", "#121641", Math.pow(t, 0.85));
+      return isHover ? "#fb8849" : mixColor("#ede6d8", "#121641", Math.pow(t, 0.85));
     }
     if (mode === "zoom") {
-      return f.slug === "lucknow" ? "#fb8849" : "#d6d5cf";
+      return f.slug === "lucknow" ? "#fb8849" : "#e5ddd0";
     }
     if (mode === "density") {
       const t = clamp((d.avgGps - 1.87) / (5.0 - 1.87), 0, 1);
@@ -256,7 +256,7 @@
     ctx.fillStyle = "rgba(23, 24, 27, 0.16)";
     ctx.fillRect(cardX + 4, cardY + 4, cardW, cardH);
 
-    ctx.fillStyle = "#f8f8f5";
+    ctx.fillStyle = "#fffdf8";
     ctx.fillRect(cardX, cardY, cardW, cardH);
     ctx.strokeStyle = "#17181b";
     ctx.lineWidth = 1.2;
