@@ -717,6 +717,52 @@ a { color: inherit; }
   color: var(--navy);
 }
 
+/* Governance Hierarchy Flow */
+.hierarchy-flow {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr auto 1fr;
+  gap: 14px;
+  align-items: stretch;
+  margin-bottom: 28px;
+}
+.h-step {
+  background: var(--sheet);
+  border: 1.5px solid var(--ink);
+  border-top: 4px solid var(--green);
+  padding: 16px 18px;
+  box-shadow: 3px 3px 0 rgba(23, 24, 27, 0.1);
+}
+.h-step-accent {
+  border-top-color: var(--saffron);
+  box-shadow: 4px 4px 0 var(--navy);
+}
+.h-tag {
+  display: block;
+  font: 700 11px/1.2 var(--type);
+  letter-spacing: 0.05em;
+  color: var(--ink-2);
+  margin-bottom: 6px;
+}
+.h-step b {
+  display: block;
+  font: 700 20px/1.15 var(--type);
+  color: var(--navy);
+  margin-bottom: 6px;
+}
+.h-step p {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.45;
+  color: var(--ink);
+}
+.h-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: 700 24px/1 var(--type);
+  color: var(--navy);
+}
+
 /* Analytics Suite */
 .insight-strip {
   display: grid;
@@ -1303,8 +1349,13 @@ a { color: inherit; }
   .explorer-controls,
   .explorer-grid,
   .pair,
-  .figs {
+  .figs,
+  .hierarchy-flow {
     grid-template-columns: 1fr;
+  }
+  .h-arrow {
+    transform: rotate(90deg);
+    padding: 2px 0;
   }
   .cols3, .method, .limits { columns: 1; }
 }
