@@ -1,0 +1,47 @@
+{
+  "totalClusters": 15720,
+  "singleGpClusters": 818,
+  "gpHist": {
+    "1": 818,
+    "2": 2223,
+    "3": 3864,
+    "4": 4574,
+    "5": 2886,
+    "6": 1014,
+    "7": 266,
+    "8": 63,
+    "9": 12
+  },
+  "maxGpsCluster": {
+    "district": "AMROHA",
+    "block": "AMROHA",
+    "code": "AMR183400950",
+    "name": "DEHRA",
+    "hq": "DEHRA",
+    "gps": 9,
+    "pop": 14501
+  },
+  "maxPopCluster": {
+    "district": "GHAZIABAD",
+    "block": "RAJAPUR",
+    "code": "GHA171706193",
+    "name": "DASNA DEHAT",
+    "hq": "DASNA DEHAT",
+    "gps": 1,
+    "pop": 43722
+  },
+  "maxSingleGp": {
+    "district": "GHAZIABAD",
+    "block": "RAJAPUR",
+    "cluster": "DASNA DEHAT",
+    "hq": "DASNA DEHAT",
+    "pop": 43722
+  },
+  "minSingleGp": {
+    "district": "GAUTAM BUDDHA NAGAR",
+    "block": "JEWAR",
+    "cluster": "BALLABNAGAR URF KARROL BANGAR",
+    "hq": "MAKANPUR KHADAR",
+    "pop": 207
+  }
+}

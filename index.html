@@ -33,13 +33,20 @@
     </div>
 
     <nav aria-label="Primary">
-      <a href="#why">Why</a>
-      <a href="#analytics">Analytics</a>
-      <a href="#explorer">Explorer</a>
-      <a href="#rank">Rankings</a>
-      <a class="dl" href="#analytics">Dashboard</a>
+      <a href="#why" data-i18n="nav_why">Why</a>
+      <a href="#analytics" data-i18n="nav_analytics">Analytics</a>
+      <a href="#explorer" data-i18n="nav_explorer">Explorer</a>
+      <button type="button" class="pill-btn" id="langToggle" title="Switch English / Hindi">हिं / EN</button>
+      <button type="button" class="dl" id="presentBtn">▶ Present</button>
     </nav>
   </header>
+
+  <div id="presentHud" class="present-hud" aria-hidden="true">
+    <button type="button" id="pPrev" aria-label="Previous slide">←</button>
+    <span id="pLabel">Slide 1 / 8</span>
+    <button type="button" id="pNext" aria-label="Next slide">→</button>
+    <button type="button" id="pExit" title="Exit Presenter Mode">✕</button>
+  </div>
 
   <canvas id="map" aria-label="Interactive map of Uttar Pradesh's 75 districts and Panchayat clusters"></canvas>
   <div id="tip" class="tip" role="status" aria-live="polite"></div>
@@ -272,7 +279,54 @@
 
       <!-- NEW: STATEWIDE ANALYTICS SUITE -->
       <section id="analytics" class="part">
-        <h2>Statewide analytics &amp; benchmarks</h2>
+        <h2 data-i18n="sec_analytics">Statewide analytics &amp; benchmarks</h2>
+
+        <!-- Hall of Extremes: Field Dispatches -->
+        <div class="extremes-strip" id="extremesStrip">
+          <div class="extreme-card">
+            <span class="e-kicker">FIELD DISPATCH · MAX SACHIV LOAD</span>
+            <b id="exMaxGpsTitle">DEHRA · 9 GPs</b>
+            <span id="exMaxGpsSub" class="e-sub">Amroha · 1 Sachiv supervising 9 Gram Panchayats (14,501 pop.)</span>
+          </div>
+          <div class="extreme-card">
+            <span class="e-kicker">LARGEST SINGLE CLUSTER &amp; GP</span>
+            <b id="exMaxPopTitle">DASNA DEHAT · 43,722</b>
+            <span id="exMaxPopSub" class="e-sub">Ghaziabad · Rajapur block (1 GP cluster)</span>
+          </div>
+          <div class="extreme-card">
+            <span class="e-kicker">SMALLEST GRAM PANCHAYAT</span>
+            <b id="exMinGpTitle">JEWAR · 207 Pop.</b>
+            <span id="exMinGpSub" class="e-sub">Gautam Buddha Nagar · Ballabnagar Urf Karrol Bangar</span>
+          </div>
+          <div class="extreme-card">
+            <span class="e-kicker">1-GP = 1-SACHIV CLUSTERS</span>
+            <b id="exSingleTitle">818 Clusters (5.2%)</b>
+            <span id="exSingleSub" class="e-sub">Single-village clusters across 15,720 statewide HQs</span>
+          </div>
+        </div>
+
+        <!-- Live Sachiv Rebalancing Policy Simulator -->
+        <div class="sim-card">
+          <div class="sim-head">
+            <div>
+              <h3 data-i18n="sim_title">Live Sachiv Rebalancing Simulator (Policy What-If)</h3>
+              <span class="chart-sub">Drag the target cap to see how many clusters are overloaded &amp; how many new Sachiv posts are needed</span>
+            </div>
+            <div class="sim-control">
+              <label for="simCap">Max GPs / Sachiv: <strong id="simCapVal">4</strong></label>
+              <input id="simCap" type="range" min="2" max="6" step="1" value="4" />
+            </div>
+          </div>
+          <div class="sim-body">
+            <div class="sim-kpis">
+              <div><b id="simOverClusters">—</b><span>Overloaded Clusters</span></div>
+              <div><b id="simExcessGps">—</b><span>Excess GPs to Reassign</span></div>
+              <div><b id="simNewSachivs">—</b><span>New Sachiv Posts Needed</span></div>
+              <div><b id="simShare">—</b><span>Clusters Within Target</span></div>
+            </div>
+            <div id="simHist" class="sim-hist" aria-label="Cluster size distribution histogram"></div>
+          </div>
+        </div>
 
         <div class="insight-strip" id="insightStrip">
           <div class="insight-card accent-saffron">
@@ -383,6 +437,14 @@
           </div>
 
           <div class="dist-strip" id="distSizeStrip"></div>
+          <div class="peer-strip" id="peerTwins"></div>
+          <div class="treemap-wrap">
+            <div class="treemap-head">
+              <span><strong>Block Workload Strip</strong> (width = population · color = GPs/Sachiv · click a block to filter)</span>
+              <button type="button" class="link-btn" id="resetBlockBtn">Show All Blocks</button>
+            </div>
+            <div id="blockTreemap" class="block-treemap"></div>
+          </div>
 
           <div class="explorer-grid">
             <div class="block-breakdown">

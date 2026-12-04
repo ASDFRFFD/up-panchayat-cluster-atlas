@@ -8,6 +8,7 @@
   const stops = [...document.querySelectorAll(".stop")];
 
   let summary = null;
+  let insights = null;
   let bySlug = new Map();
   let features = [];
   let bounds = { minX: 77, maxX: 85, minY: 23.8, maxY: 30.5 };
@@ -785,6 +786,60 @@
     cmpB.addEventListener("change", renderComparison);
     renderComparison();
     drawScatter();
+
+    // Hall of Extremes + Live Rebalancing Simulator
+    if (insights) {
+      const mg = insights.maxGpsCluster;
+      const mp = insights.maxPopCluster;
+      const mn = insights.minSingleGp;
+      document.getElementById("exMaxGpsTitle").textContent = `${mg.name} · ${mg.gps} GPs`;
+      document.getElementById("exMaxGpsSub").textContent = `${mg.district} (${mg.block}) · 1 Sachiv supervising ${mg.gps} GPs (${fmtIN(mg.pop)} pop.)`;
+      document.getElementById("exMaxPopTitle").textContent = `${mp.name} · ${fmtIN(mp.pop)}`;
+      document.getElementById("exMaxPopSub").textContent = `${mp.district} · ${mp.block} block (${mp.gps} GP cluster)`;
+      document.getElementById("exMinGpTitle").textContent = `${mn.block} · ${fmtIN(mn.pop)} Pop.`;
+      document.getElementById("exMinGpSub").textContent = `${mn.district} · ${mn.cluster}`;
+      document.getElementById("exSingleTitle").textContent = `${fmtIN(insights.singleGpClusters)} Clusters (${((insights.singleGpClusters / insights.totalClusters) * 100).toFixed(1)}%)`;
+
+      const simCap = document.getElementById("simCap");
+      const maxHist = Math.max(...Object.values(insights.gpHist), 1);
+
+      function renderSimulator() {
+        const cap = Number(simCap.value);
+        document.getElementById("simCapVal").textContent = cap;
+        let overClusters = 0;
+        let excessGps = 0;
+        let newSachivs = 0;
+
+        const cols = Object.entries(insights.gpHist)
+          .map(([k, count]) => {
+            const g = Number(k);
+            const isOver = g > cap;
+            if (isOver) {
+              overClusters += count;
+              excessGps += (g - cap) * count;
+              newSachivs += (Math.ceil(g / cap) - 1) * count;
+            }
+            const hPct = Math.max(4, Math.round((count / maxHist) * 100));
+            return `
+            <div class="sh-col" title="${g} GPs/Cluster: ${fmtIN(count)} clusters">
+              <span class="sh-val">${count > 999 ? (count / 1000).toFixed(1) + "k" : count}</span>
+              <div class="sh-bar ${isOver ? "over" : "ok"}" style="height:${hPct}%"></div>
+              <span class="sh-lbl">${g}</span>
+            </div>`;
+          })
+          .join("");
+
+        document.getElementById("simHist").innerHTML = cols;
+        document.getElementById("simOverClusters").textContent = fmtIN(overClusters);
+        document.getElementById("simExcessGps").textContent = fmtIN(excessGps);
+        document.getElementById("simNewSachivs").textContent = `+${fmtIN(newSachivs)}`;
+        const okPct = (((insights.totalClusters - overClusters) / insights.totalClusters) * 100).toFixed(1);
+        document.getElementById("simShare").textContent = `${okPct}%`;
+      }
+
+      simCap.addEventListener("input", renderSimulator);
+      renderSimulator();
+    }
   }
 
   // Explorer + Sorting + Rankings
@@ -848,6 +903,42 @@
     `;
 
     const maxBlkPop = Math.max(...activeDistrictData.blocks.map((b) => b.pop), 1);
+    const totalDistrictPop = activeDistrictData.blocks.reduce((s, b) => s + b.pop, 0) || 1;
+
+    // Peer District Twins (3 closest statistical matches)
+    const curSum = bySlug.get(expDistrict.value);
+    if (curSum && summary) {
+      const twins = summary.districts
+        .filter((d) => d.slug !== curSum.slug)
+        .map((d) => ({
+          d,
+          dist:
+            Math.abs(d.clusters - curSum.clusters) / 400 +
+            Math.abs(d.blocks - curSum.blocks) / 20 +
+            Math.abs(d.avgGps - curSum.avgGps) / 3,
+        }))
+        .sort((a, b) => a.dist - b.dist)
+        .slice(0, 3);
+      document.getElementById("peerTwins").innerHTML =
+        `<span><strong>Statistical Peer Twins:</strong></span>` +
+        twins
+          .map(
+            ({ d }) =>
+              `<button type="button" class="peer-btn" data-peer="${d.slug}">${d.name} (${d.clusters} cl. · ${d.avgGps} GPs/HQ)</button>`
+          )
+          .join("");
+    }
+
+    // Block Workload Treemap Strip
+    document.getElementById("blockTreemap").innerHTML = activeDistrictData.blocks
+      .map((b) => {
+        const wPct = Math.max(4, (b.pop / totalDistrictPop) * 100);
+        const ratio = b.clusters ? b.gps / b.clusters : 0;
+        const bg = ratio >= 4.2 ? "var(--hl-1)" : ratio >= 3.2 ? "var(--hl-3)" : "var(--hl-2)";
+        return `<div class="tm-tile ${blk === b.name ? "active" : ""}" data-blk="${b.name}" style="flex:${wPct} 1 0;background:${bg}" title="${b.name}: ${b.clusters} clusters, ${b.gps} GPs (${ratio.toFixed(2)}/Sachiv)">${b.name}</div>`;
+      })
+      .join("");
+
     document.querySelector("#blockTable tbody").innerHTML = blocksInView
       .map(
         (b) => `
@@ -926,6 +1017,85 @@
       .join("");
   }
 
+  document.getElementById("peerTwins").addEventListener("click", (e) => {
+    const btn = e.target.closest(".peer-btn[data-peer]");
+    if (btn) jumpToDistrict(btn.dataset.peer);
+  });
+
+  document.getElementById("blockTreemap").addEventListener("click", (e) => {
+    const tile = e.target.closest(".tm-tile[data-blk]");
+    if (!tile) return;
+    expBlock.value = expBlock.value === tile.dataset.blk ? "" : tile.dataset.blk;
+    renderExplorer();
+  });
+
+  document.getElementById("resetBlockBtn").addEventListener("click", () => {
+    expBlock.value = "";
+    renderExplorer();
+  });
+
+  // EN / HI Language Switcher
+  const i18nHi = {
+    nav_why: "क्यों",
+    nav_analytics: "एनालिटिक्स",
+    nav_explorer: "खोजें",
+    sec_analytics: "प्रदेश स्तरीय एनालिटिक्स एवं बेंचमार्क",
+    sim_title: "लाइव सचिव कार्यभार पुनर्संतुलन सिम्युलेटर (Policy What-If)",
+  };
+  const i18nEn = {
+    nav_why: "Why",
+    nav_analytics: "Analytics",
+    nav_explorer: "Explorer",
+    sec_analytics: "Statewide analytics & benchmarks",
+    sim_title: "Live Sachiv Rebalancing Simulator (Policy What-If)",
+  };
+  let isHindi = false;
+  const langToggle = document.getElementById("langToggle");
+  langToggle.addEventListener("click", () => {
+    isHindi = !isHindi;
+    langToggle.classList.toggle("on", isHindi);
+    const dict = isHindi ? i18nHi : i18nEn;
+    document.querySelectorAll("[data-i18n]").forEach((el) => {
+      const k = el.dataset.i18n;
+      if (dict[k]) el.textContent = dict[k];
+    });
+  });
+
+  // Presenter Clicker Mode
+  const slides = ["s0", "basics", "s1", "s2", "s3", "s4", "s5", "analytics"];
+  let slideIdx = 0;
+  let presenting = false;
+  const presentBtn = document.getElementById("presentBtn");
+  const presentHud = document.getElementById("presentHud");
+  const pLabel = document.getElementById("pLabel");
+
+  function goSlide(idx) {
+    slideIdx = clamp(idx, 0, slides.length - 1);
+    pLabel.textContent = `Slide ${slideIdx + 1} / ${slides.length}`;
+    document.getElementById(slides[slideIdx])?.scrollIntoView({ behavior: "smooth" });
+  }
+  function setPresenting(on) {
+    presenting = on;
+    presentHud.classList.toggle("on", on);
+    if (on) goSlide(0);
+  }
+  presentBtn.addEventListener("click", () => setPresenting(!presenting));
+  document.getElementById("pPrev").addEventListener("click", () => goSlide(slideIdx - 1));
+  document.getElementById("pNext").addEventListener("click", () => goSlide(slideIdx + 1));
+  document.getElementById("pExit").addEventListener("click", () => setPresenting(false));
+  document.addEventListener("keydown", (e) => {
+    if (!presenting) return;
+    if (e.key === "ArrowRight" || e.key === " ") {
+      e.preventDefault();
+      goSlide(slideIdx + 1);
+    } else if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      goSlide(slideIdx - 1);
+    } else if (e.key === "Escape") {
+      setPresenting(false);
+    }
+  });
+
   expDistrict.addEventListener("change", () => loadDistrictExplorer(expDistrict.value));
   expBlock.addEventListener("change", renderExplorer);
   expSearch.addEventListener("input", renderExplorer);
@@ -958,9 +1128,14 @@
   });
 
   async function init() {
-    const [sumRes, mapRes] = await Promise.all([fetch("data/summary.json"), fetch("data/up_map.json")]);
+    const [sumRes, mapRes, insRes] = await Promise.all([
+      fetch("data/summary.json"),
+      fetch("data/up_map.json"),
+      fetch("data/insights.json"),
+    ]);
     summary = await sumRes.json();
     const geo = await mapRes.json();
+    insights = await insRes.json();
     bySlug = new Map(summary.districts.map((d) => [d.slug, d]));
 
     prepareFeatures(geo);
