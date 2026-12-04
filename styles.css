@@ -376,8 +376,8 @@ a { color: inherit; }
 }
 .cover h1 {
   margin: 18px 0 10px;
-  font: 400 clamp(40px, 5vw, 72px)/1.08 var(--deva);
-  letter-spacing: -0.01em;
+  font: 400 clamp(44px, 5.4vw, 78px)/1.05 "Rozha One", var(--deva);
+  letter-spacing: 0.01em;
   color: var(--navy);
 }
 .cover h2 {
@@ -1464,23 +1464,29 @@ a { color: inherit; }
 }
 .creator-photo-wrap {
   position: relative;
-  width: 210px;
-  align-self: end;
-  margin-bottom: -22px;
+  width: 176px;
+  height: 176px;
+  align-self: center;
+  margin: 0 auto;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, #ffffff 0%, #ede3cf 100%);
+  border: 2.5px solid var(--navy);
+  box-shadow: 0 0 0 4px var(--sheet), 0 0 0 6px var(--saffron), 0 10px 22px rgba(18, 22, 65, 0.14);
+  overflow: hidden;
   display: flex;
-  align-items: flex-end;
+  align-items: flex-start;
   justify-content: center;
 }
 .creator-photo {
-  width: 210px;
-  height: auto;
-  max-height: 250px;
+  width: 100%;
+  height: 100%;
   border: 0;
   box-shadow: none;
   background: transparent;
-  object-fit: contain;
+  object-fit: cover;
+  object-position: 50% 8%;
   display: block;
-  filter: drop-shadow(0 6px 12px rgba(18, 22, 65, 0.14));
+  transform: scale(1.06);
 }
 .creator-avatar {
   position: relative;
@@ -1651,7 +1657,6 @@ a { color: inherit; }
   .creator-photo-wrap {
     margin: 0 auto;
     align-self: center;
-    border-bottom: 2px solid var(--navy);
   }
   .rail {
     left: calc(var(--gut-l) + 14px);
