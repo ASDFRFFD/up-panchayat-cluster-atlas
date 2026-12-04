@@ -1464,21 +1464,23 @@ a { color: inherit; }
 }
 .creator-photo-wrap {
   position: relative;
-  width: 190px;
+  width: 210px;
+  align-self: end;
+  margin-bottom: -22px;
   display: flex;
   align-items: flex-end;
   justify-content: center;
 }
 .creator-photo {
-  width: 190px;
+  width: 210px;
   height: auto;
-  max-height: 220px;
+  max-height: 250px;
   border: 0;
   box-shadow: none;
   background: transparent;
   object-fit: contain;
   display: block;
-  filter: drop-shadow(0 8px 14px rgba(18, 22, 65, 0.16));
+  filter: drop-shadow(0 6px 12px rgba(18, 22, 65, 0.14));
 }
 .creator-avatar {
   position: relative;
@@ -1648,6 +1650,8 @@ a { color: inherit; }
   }
   .creator-photo-wrap {
     margin: 0 auto;
+    align-self: center;
+    border-bottom: 2px solid var(--navy);
   }
   .rail {
     left: calc(var(--gut-l) + 14px);
