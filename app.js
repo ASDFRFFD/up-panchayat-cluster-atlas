@@ -16,6 +16,7 @@
   let mode = "cover";
   let hoverSlug = null;
   let rafId = null;
+  let lastFrame = 0;
   let anim = {
     zoom: 0,
     targetZoom: 0,
@@ -43,7 +44,10 @@
   }
 
   function scheduleDraw() {
-    if (!rafId) rafId = requestAnimationFrame(draw);
+    if (!rafId) {
+      lastFrame = performance.now();
+      rafId = requestAnimationFrame(draw);
+    }
   }
 
   function resize() {
@@ -182,7 +186,18 @@
   function getViewportBox() {
     const w = window.innerWidth;
     const h = window.innerHeight;
-    if (w <= 760) return { x: 18, y: 66, w: w - 36, h: h * 0.44 };
+    if (w <= 760) {
+      if (mode === "cover") {
+        const slot = document.getElementById("heroMapSlot");
+        if (slot) {
+          const r = slot.getBoundingClientRect();
+          if (r.height > 60) {
+            return { x: r.left + 8, y: r.top + 8, w: r.width - 16, h: r.height - 34 };
+          }
+        }
+      }
+      return { x: 18, y: 66, w: w - 36, h: h * 0.44 };
+    }
     if (mode === "cover") return { x: w * 0.48, y: 74, w: w * 0.49, h: h - 110 };
     const colW = Math.min(440, Math.max(330, w * 0.31));
     return { x: 36, y: 74, w: w - colW - 96, h: h - 146 };
@@ -265,13 +280,16 @@
     ctx.restore();
   }
 
-  function draw() {
+  function draw(now) {
     rafId = null;
-    anim.zoom = lerp(anim.zoom, anim.targetZoom, 0.12);
-    anim.morph = lerp(anim.morph, anim.targetMorph, 0.12);
-    anim.cx = lerp(anim.cx, anim.targetCx, 0.12);
-    anim.cy = lerp(anim.cy, anim.targetCy, 0.12);
-    anim.scale = lerp(anim.scale, anim.targetScale, 0.12);
+    const dt = clamp((now - lastFrame) / 1000, 0.004, 0.05);
+    lastFrame = now;
+    const k = 1 - Math.exp(-9 * dt);
+    anim.zoom = lerp(anim.zoom, anim.targetZoom, k);
+    anim.morph = lerp(anim.morph, anim.targetMorph, k);
+    anim.cx = lerp(anim.cx, anim.targetCx, k);
+    anim.cy = lerp(anim.cy, anim.targetCy, k);
+    anim.scale = lerp(anim.scale, anim.targetScale, k);
 
     ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
 
@@ -505,6 +523,15 @@
     requestAnimationFrame(step);
   }
 
+  // Keep mobile cover map aligned inside #heroMapSlot on scroll
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (window.innerWidth <= 760 && mode === "cover") scheduleDraw();
+    },
+    { passive: true }
+  );
+
   // IntersectionObserver for stops & doc
   const mapIds = ["s1", "s2", "s3", "s4", "s5"];
   const io = new IntersectionObserver(
@@ -531,7 +558,7 @@
         updateCameraTargets();
       }
     },
-    { threshold: 0.52 }
+    { threshold: window.innerWidth <= 760 ? 0.32 : 0.52 }
   );
   stops.forEach((s) => io.observe(s));
 

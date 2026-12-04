@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+  <rect width="240" height="240" fill="#121641" />
+  <rect x="0" y="0" width="240" height="8" fill="#fb8849" />
+  <rect x="0" y="232" width="240" height="8" fill="#437248" />
+  <circle cx="120" cy="88" r="42" fill="#f8f8f5" />
+  <path d="M44 228c8-46 38-68 76-68s68 22 76 68" fill="#fb8849" />
+  <text x="208" y="216" text-anchor="end" font-family="Courier New, monospace" font-weight="700" font-size="26" fill="#f8f8f5" letter-spacing="2">VY</text>
+</svg>
